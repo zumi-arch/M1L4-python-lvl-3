@@ -24,14 +24,7 @@ async def on_ready():
 async def go(ctx):
     author = ctx.author.name  # Dapatkan nama pengguna yang menggunakan perintah
     if author not in Pokemon.pokemons:  # Periksa apakah pengguna ini memiliki Pokémon 
-        chance = random.randint(1, 3)  # Menghasilkan angka acak dari 1 hingga 3
-        # Buat objek Pokémon tergantung pada nomor acak
-        if chance == 1:
-            pokemon = Pokemon(author)  # Membuat Pokémon standar
-        elif chance == 2:
-            pokemon = Wizzard(author)  # Membuat Pokémon Wizard 
-        elif chance == 3:
-            pokemon = Fighter(author)  # Membuat Pokémon Fighter 
+        pokemon = Pokemon.pokemons(author)  # Membuat instance Pokémon baru untuk pengguna
         await ctx.send(await pokemon.info())  # Mengirim informasi tentang Pokémon 
         image_url = await pokemon.show_img()  # Mendapatkan URL gambar Pokémon
         if image_url:
@@ -57,4 +50,15 @@ async def attack(ctx):
             await ctx.send("Kedua player harus memiliki Pokémon untuk memulai pertempuran!")  # Mengumumkan bahwa setidaknya salah satu petarung tidak memiliki Pokémon 
     else:
         await ctx.send("Tentukan pengguna yang ingin Kalian serang dengan menyebut mereka.")  # Meminta untuk menyebutkan pengguna untuk menyerang
+
+@bot.command()
+async def feed(ctx):
+    author = ctx.author.name 
+    if author in Pokemon.pokemons:   
+        pokemon = Pokemon.pokemons[author]
+        result = await pokemon.feed()
+        await ctx.send(result)
+    else:
+        await ctx.send("kamu belum memiliki pokemon gunakan command !go untuk mendapatkan pokemon")  
+
 bot.run(token)
